@@ -537,7 +537,7 @@ async function renderFinal() {
       a.href = game.songs[i].trackViewUrl;
       a.target = '_blank';
       a.rel = 'noopener';
-      a.textContent = 'Apple Music ↗';
+      a.textContent = 'Apple Music';
       t.appendChild(a);
       const p = document.createElement('span');
       p.className = 'p';
