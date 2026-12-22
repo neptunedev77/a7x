@@ -4,7 +4,13 @@
  * parts once per resize; per frame only fog, bats, embers and flames.
  */
 
+import { Layers } from './layers.ts';
+
 const DPR_MAX = 2;
+/** The scene is soft and dark: past this many pixels it only costs time (big and 4K screens). */
+const MAX_PIXELS = 2_600_000;
+/** At most about 60 drawings a second: faster screens gain nothing from more. */
+const STEP = 0.012;
 
 interface Bat {
   x: number;
@@ -25,13 +31,14 @@ interface Ember {
 
 export class Scene {
   private g: CanvasRenderingContext2D;
+  private layers: Layers;
+  private waited = 0;
   private dpr = 1;
   private w = 0;
   private h = 0;
   private pending: { w: number; h: number } | null = null;
   private staticLayer: HTMLCanvasElement | null = null;
   private fog: HTMLCanvasElement | null = null;
-  private vignette: CanvasGradient | null = null;
   private bats: Bat[] = [];
   private embers: Ember[] = [];
   private candles: { x: number; y: number; s: number; flare: number }[] = [];
@@ -39,6 +46,7 @@ export class Scene {
 
   constructor(private canvas: HTMLCanvasElement) {
     this.g = canvas.getContext('2d', { alpha: false })!;
+    this.layers = new Layers(this.g);
     new ResizeObserver((e) => {
       const r = e[0].contentRect;
       this.pending = { w: r.width, h: r.height };
@@ -92,10 +100,8 @@ export class Scene {
 
   private renderStatic() {
     const { w, h } = this;
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * this.dpr);
-    c.height = Math.round(h * this.dpr);
-    const g = c.getContext('2d')!;
+    this.layers.clear();
+    const [c, g] = this.layers.make(w * this.dpr, h * this.dpr);
     g.scale(this.dpr, this.dpr);
     let seed = 77;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -224,6 +230,13 @@ export class Scene {
 
     for (const k of this.candles) this.candleBody(g, k.x, k.y, k.s);
 
+    // Dark edges.
+    const v = g.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.3, w / 2, h * 0.5, Math.max(w, h) * 0.75);
+    v.addColorStop(0, 'rgba(5,1,3,0)');
+    v.addColorStop(1, 'rgba(3,0,1,0.72)');
+    g.fillStyle = v;
+    g.fillRect(0, 0, w, h);
+
     // Grain.
     const img = g.getImageData(0, 0, c.width, c.height);
     const d = img.data;
@@ -237,10 +250,7 @@ export class Scene {
     this.staticLayer = c;
 
     // One soft bank of fog, drawn twice while it drifts.
-    const f = document.createElement('canvas');
-    f.width = 512;
-    f.height = 128;
-    const fg = f.getContext('2d')!;
+    const [f, fg] = this.layers.make(512, 128);
     for (let i = 0; i < 14; i++) {
       const x = 60 + rnd() * 392;
       const y = 50 + rnd() * 30;
@@ -252,11 +262,6 @@ export class Scene {
       fg.fillRect(x - r, y - r, r * 2, r * 2);
     }
     this.fog = f;
-
-    const v = this.g.createRadialGradient(w / 2, h * 0.48, Math.min(w, h) * 0.3, w / 2, h * 0.5, Math.max(w, h) * 0.75);
-    v.addColorStop(0, 'rgba(5,1,3,0)');
-    v.addColorStop(1, 'rgba(3,0,1,0.72)');
-    this.vignette = v;
   }
 
   /** A ruined cathedral silhouette standing on (x, y); u is its unit of size. */
@@ -391,11 +396,15 @@ export class Scene {
     g.restore();
   }
 
-  frame(dt: number, time: number, reduced: boolean) {
+  frame(elapsed: number, time: number, reduced: boolean) {
+    this.waited += elapsed;
     const p = this.pending;
+    if (!p && this.waited < STEP) return;
+    const dt = this.waited;
+    this.waited = 0;
     if (p) {
       this.pending = null;
-      this.dpr = Math.min(DPR_MAX, window.devicePixelRatio || 1);
+      this.dpr = Math.min(DPR_MAX, window.devicePixelRatio || 1, Math.max(1, Math.sqrt(MAX_PIXELS / Math.max(1, p.w * p.h))));
       this.w = p.w;
       this.h = p.h;
       this.canvas.width = Math.max(1, Math.round(p.w * this.dpr));
@@ -403,8 +412,8 @@ export class Scene {
       if (!p.w || !p.h) return;
       this.layout();
       this.renderStatic();
-    }
-    if (!this.staticLayer || !this.fog || !this.vignette) return;
+    } else if (this.w && this.h && this.layers.needRedraw()) this.renderStatic();
+    if (!this.staticLayer || !this.fog) return;
     const g = this.g;
     const { w, h } = this;
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -475,8 +484,5 @@ export class Scene {
       }
       g.globalAlpha = 1;
     }
-
-    g.fillStyle = this.vignette;
-    g.fillRect(0, 0, w, h);
   }
 }

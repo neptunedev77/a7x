@@ -46,7 +46,7 @@ async function chain(song: Song): Promise<HTMLImageElement> {
 export function generatedLabel(song: Song, size = 600): HTMLCanvasElement {
   const cv = document.createElement('canvas');
   cv.width = cv.height = size;
-  const g = cv.getContext('2d')!;
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
   g.fillStyle = song.cover.color || '#2A0A12';
   g.fillRect(0, 0, size, size);
   const grad = g.createRadialGradient(size / 2, size / 2, size * 0.1, size / 2, size / 2, size * 0.7);
@@ -153,7 +153,7 @@ export function placeCover(slot: HTMLElement, img: CoverImage | undefined, song:
   } else {
     const c = document.createElement('canvas');
     c.width = c.height = 160;
-    c.getContext('2d')!.drawImage(img, 0, 0, 160, 160);
+    c.getContext('2d', { willReadFrequently: true })!.drawImage(img, 0, 0, 160, 160);
     slot.appendChild(c);
   }
 }

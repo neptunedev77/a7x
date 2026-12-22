@@ -562,7 +562,7 @@ songsToggle.addEventListener('click', () => setSongsOpen(songsToggle.getAttribut
 async function drawRecap() {
   const game = store.game!;
   const seq = ++recapSeq;
-  const prev = ui.recapPreview.getContext('2d')!;
+  const prev = ui.recapPreview.getContext('2d', { willReadFrequently: true })!;
   if (!recapCanvas) {
     // A new game: the last game's image must not be opened or saved while this one renders.
     recapFile = null;

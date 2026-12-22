@@ -1746,12 +1746,11 @@ a:focus-visible {
   background: rgb(212 56 78 / 0.08);
 }
 @media (max-width: 600px) {
-  /* Phones: the expand button already shows on the card; no room for a line under it. */
   .recap-col {
     display: contents;
   }
   .recap-view {
-    display: none;
+    align-self: center;
   }
   .final-body {
     max-height: none;
@@ -2119,4 +2118,32 @@ a:focus-visible {
 }
 .step-titles {
   gap: 9px;
+}
+
+/* "View your card": clearly a button, so people know the card opens. */
+.recap-view {
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 16px;
+  border: 1px solid rgb(212 56 78 / 0.45);
+  background: rgb(212 56 78 / 0.1);
+  color: var(--text);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.recap-view svg {
+  width: 15px;
+  height: 15px;
+  color: var(--candle);
+}
+.recap-view:hover,
+.recap-col:has(.recap-preview:hover) .recap-view {
+  color: var(--text);
+  background: rgb(212 56 78 / 0.22);
+}
+@media (max-height: 700px) {
+  .recap-view {
+    min-height: 30px;
+    padding-block: 2px;
+  }
 }

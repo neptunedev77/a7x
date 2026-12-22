@@ -45,7 +45,7 @@ export async function renderRecap(input: RecapInput): Promise<HTMLCanvasElement>
   const c = document.createElement('canvas');
   c.width = RECAP_W;
   c.height = RECAP_H;
-  const g = c.getContext('2d')!;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
   const W = RECAP_W;
   const H = RECAP_H;
   const { results, total } = input;

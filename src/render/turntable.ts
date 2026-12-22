@@ -6,6 +6,7 @@
  */
 import { Cat } from './cat.ts';
 import type { CoverImage } from './covers.ts';
+import { Layers } from './layers.ts';
 
 const DPR_MAX = 2;
 const RPM = 100 / 3;
@@ -26,6 +27,7 @@ export interface Geometry {
 export class Turntable {
   readonly canvas: HTMLCanvasElement;
   private g: CanvasRenderingContext2D;
+  private layers: Layers;
   readonly cat = new Cat();
   geo: Geometry = { w: 0, h: 0, px: 0, py: 0, pw: 0, ph: 0, cx: 0, cy: 0, r: 0 };
   private dpr = 1;
@@ -53,6 +55,7 @@ export class Turntable {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.g = canvas.getContext('2d', { alpha: true })!;
+    this.layers = new Layers(this.g);
     new ResizeObserver((entries) => {
       const r = entries[0].contentRect;
       this.pendingSize = { w: r.width, h: r.height };
@@ -62,8 +65,7 @@ export class Turntable {
   /** Prepare the label before the round becomes visible. */
   setLabel(img: CoverImage | null) {
     this.label = img;
-    this.record = null; // re-rendered lazily, synchronously, in the next frame or now:
-    if (this.geo.r > 0) this.renderRecord();
+    if (this.geo.r > 0) this.renderLayers();
   }
 
   holdSpin(hold: boolean) {
@@ -85,16 +87,18 @@ export class Turntable {
     const px = (s.w - pw) / 2;
     const py = (s.h - ph) / 2;
     this.geo = { w: s.w, h: s.h, px, py, pw, ph, cx: px + r * 1.17, cy: py + r * 1.17, r };
+    this.renderLayers();
+  }
+
+  private renderLayers() {
+    this.layers.clear();
     this.renderPlinth();
     this.renderRecord();
     this.renderSheen();
   }
 
   private offscreen(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(w * this.dpr));
-    c.height = Math.max(1, Math.round(h * this.dpr));
-    const g = c.getContext('2d')!;
+    const [c, g] = this.layers.make(w * this.dpr, h * this.dpr);
     g.scale(this.dpr, this.dpr);
     return [c, g];
   }
@@ -278,6 +282,7 @@ export class Turntable {
   /** Advance and draw. dt in seconds. Called from the single rAF loop. */
   frame(dt: number, time: number, reduced: boolean) {
     this.applySize();
+    if (this.geo.r > 0 && this.layers.needRedraw()) this.renderLayers();
     const { w, h, cx, cy, r } = this.geo;
     if (!w || !this.plinth || !this.record) return;
     // Ease spin back in over ~200ms after a drag.

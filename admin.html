@@ -1,71 +1,105 @@
 <!doctype html>
-<html lang="en" style="background: #060203">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#060203" />
-    <meta name="robots" content="noindex" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1d1114" />
     <title>A7X admin</title>
     <link rel="icon" href="/favicon.png" type="image/png" />
+    <style>
+      html { background: #1d1114; }
+    </style>
   </head>
   <body>
-    <form id="login" hidden>
-      <img src="/deathbat.webp" width="991" height="411" alt="" />
-      <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password" required />
-      <p class="error" id="login-error" role="alert"></p>
-      <button class="solid" type="submit">Sign in</button>
-    </form>
-
-    <main id="page" hidden>
-      <header>
-        <h1>A7X</h1>
-        <nav id="periods" aria-label="Period">
-          <button type="button" data-days="1">Today</button>
-          <button type="button" data-days="7">7 days</button>
-          <button type="button" data-days="30">30 days</button>
-          <button type="button" data-days="90">90 days</button>
+    <div class="shell" id="page" hidden>
+      <aside class="side">
+        <p class="brand">A7X <span>stats</span></p>
+        <nav class="tabs" id="tabs" role="tablist" aria-label="Sections">
+          <button type="button" role="tab" data-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="7" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /><rect x="13" y="13" width="7" height="7" rx="2" /></svg>Overview</button>
+          <button type="button" role="tab" data-tab="games" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /></svg>Games</button>
         </nav>
-        <div class="actions">
-          <button type="button" id="refresh">Refresh</button>
-          <button type="button" id="sign-out">Sign out</button>
-        </div>
-      </header>
-      <p class="error" id="page-error" role="alert"></p>
+        <button type="button" class="side-out" id="sign-out" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 16l-4-4 4-4" /><path d="M6 12h10" /></svg><span>Sign out</span></button>
+      </aside>
 
-      <div id="numbers">
-        <dl class="tiles" id="tiles"></dl>
-        <div class="charts" id="charts">
-          <section><h2>Visitors per day</h2><div class="chart" id="chart-visitors"></div></section>
-          <section><h2>Games per day</h2><div class="chart" id="chart-games"></div></section>
-        </div>
-        <details id="daily">
-          <summary>Daily numbers</summary>
-          <table><thead><tr><th>Day</th><th class="n">Visitors</th><th class="n">Games</th></tr></thead><tbody id="daily-rows"></tbody></table>
-        </details>
-        <div class="lists">
-          <section><h2>Where they came from</h2><ol id="sources"></ol></section>
-          <section><h2>Countries</h2><ol id="countries"></ol></section>
-          <section><h2>Devices</h2><ol id="devices"></ol></section>
-        </div>
+      <main class="main">
+        <header class="head">
+          <div>
+            <h1 id="title">Overview</h1>
+            <p class="sub" id="updated" role="status"></p>
+          </div>
+          <div class="controls">
+            <div class="seg" id="periods" role="group" aria-label="Range">
+              <button type="button" data-days="1">Today</button>
+              <button type="button" data-days="7">7 days</button>
+              <button type="button" data-days="30">30 days</button>
+              <button type="button" data-days="90">90 days</button>
+            </div>
+            <button type="button" class="icon" id="refresh" aria-label="Refresh" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" /><path d="M20 4v5h-5" /></svg></button>
+          </div>
+        </header>
+        <p class="err" id="page-error" role="alert"></p>
+
+        <section class="panel" id="panel-overview" role="tabpanel">
+          <div class="kpis" id="kpis"></div>
+          <div class="ov" id="ov">
+            <article class="card span-8" id="activity-card">
+              <div class="card-head">
+                <div><h2>Activity</h2><p class="sub" id="activity-sub"></p></div>
+                <div class="legend" id="activity-legend"></div>
+              </div>
+              <div class="chart" id="activity"></div>
+            </article>
+            <article class="card span-4">
+              <div class="card-head"><div><h2>Sources</h2><p class="sub">Where visits came from</p></div></div>
+              <div class="bars" id="sources"></div>
+            </article>
+            <article class="card span-6">
+              <div class="card-head"><div><h2>Countries</h2><p class="sub">Visits</p></div></div>
+              <div class="bars" id="countries"></div>
+            </article>
+            <article class="card span-6">
+              <div class="card-head"><div><h2>Devices</h2><p class="sub">Visits</p></div></div>
+              <div class="bars" id="devices"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-games" role="tabpanel" hidden>
+          <article class="card">
+            <div class="card-head">
+              <div><h2>Every game</h2><p class="sub">Finished games, newest first</p></div>
+              <input id="find" type="search" placeholder="Search a name…" aria-label="Search a name" maxlength="16" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>When</th><th>Name</th><th class="num">Score</th><th>Rank</th><th>Country</th><th>Device</th><th>IP</th></tr></thead>
+                <tbody id="game-rows"></tbody>
+              </table>
+            </div>
+            <p class="sub" id="games-empty" hidden></p>
+            <button type="button" class="more" id="more" hidden>Show more</button>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <form class="gate" id="login" hidden>
+      <p class="gate-brand" aria-hidden="true">A7X</p>
+      <div class="gate-card">
+        <span class="gate-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg></span>
+        <h2>Private</h2>
+        <p class="sub">Sign in to continue.</p>
+        <input type="text" name="username" autocomplete="username" value="a7x-admin" hidden />
+        <label class="pw">
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required />
+          <button type="button" class="pw-eye" id="pw-eye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="2.8" /></svg></button>
+        </label>
+        <button type="submit" class="gate-go">Sign in</button>
+        <p class="err" id="login-error" role="alert"></p>
       </div>
-
-      <section class="games">
-        <div class="games-head">
-          <h2>All games</h2>
-          <input id="find" type="search" placeholder="Find a name" aria-label="Find a name" maxlength="16" />
-        </div>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>When</th><th>Name</th><th class="n">Score</th><th>Rank</th><th>Country</th><th>Device</th><th>IP</th></tr></thead>
-            <tbody id="game-rows"></tbody>
-          </table>
-        </div>
-        <p class="empty" id="games-empty" hidden>No games yet.</p>
-        <button type="button" id="more" hidden>Show more</button>
-      </section>
-    </main>
-    <div id="tip" role="status" hidden></div>
+      <p class="sub">Stays signed in on this device for 30 days.</p>
+    </form>
     <script type="module" src="/src/admin/main.ts"></script>
   </body>
 </html>
