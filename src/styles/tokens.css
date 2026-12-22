@@ -1,0 +1,36 @@
+/* Black lacquer, dark cherry and bone. */
+:root {
+  --bg: #060203;
+  --surface: #0e0508;
+  --surface-2: #16080c;
+  --border: #2a1016;
+  --text: #ece3df;
+  --muted: #9c8a89;
+  --wine: #6b0d1c;
+  --wine-2: #8f1226;
+  --cherry: #a3152b;
+  /* The accent: what glows, what's selected, what matters. */
+  --candle: #d4384e;
+  --brass: #a83e4e;
+  --rose: #c9707f;
+  --bc-cream: #f4f0ea;
+  --bc-red: #b8304a;
+
+  /* A worn typewriter slab, like the lettering on the band's covers. */
+  --font-display: 'Special Elite', 'Courier New', monospace;
+  --font-body: 'Grenze', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r: 6px;
+  --r-lg: 8px;
+  --pill: 6px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --shadow: 0 12px 34px -8px rgb(0 0 0 / 0.85), 0 2px 6px rgb(0 0 0 / 0.45);
+  --shadow-soft: 0 6px 18px -6px rgb(0 0 0 / 0.7);
+  --inner-light: inset 0 1px 0 rgb(255 180 190 / 0.07);
+  --col: min(100vw, 460px);
+}
