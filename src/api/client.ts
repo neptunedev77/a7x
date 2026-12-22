@@ -16,6 +16,18 @@ function post(path: string, body: unknown, timeout: number, keepalive = false): 
   }).finally(() => clearTimeout(t));
 }
 
+/** Counts this visit once per tab, with where it came from: ?from=discord in the link, or the site that linked here. */
+export function countVisit() {
+  try {
+    if (sessionStorage.getItem('a7x.visit') || navigator.webdriver) return;
+    sessionStorage.setItem('a7x.visit', '1');
+    const from = new URLSearchParams(location.search).get('from') ?? (document.referrer ? new URL(document.referrer).hostname : '');
+    void post('/api/visit', { from: from.slice(0, 100) }, 8000, true).catch(() => {});
+  } catch {
+    /* no storage: not counted */
+  }
+}
+
 export function localGame(recent: string[]): GameSpec {
   const { songs, spares } = pickSongs(Math.random, SONGS.map((s) => s.id), recent, ROUNDS, 3);
   return { gameToken: null, rounds: generateRounds(Math.random, songs), spares };

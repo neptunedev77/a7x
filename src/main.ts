@@ -13,7 +13,7 @@ import './styles/base.css';
 
 import { accuracy, eraPosition, nextRank, points, RANKS, rankTitle, ROUND_SECONDS, ROUNDS, roundGrade, roundVerdict } from '../shared/scoring.ts';
 import type { GameSpec, RoundResult, Song } from '../shared/types.ts';
-import { type Finished, localGame, newGame, sendScore } from './api/client.ts';
+import { countVisit, type Finished, localGame, newGame, sendScore } from './api/client.ts';
 import { player } from './player.ts';
 import { askName } from './screens/name.ts';
 import { engine } from './audio/engine.ts';
@@ -978,6 +978,7 @@ async function boot() {
   await Promise.race([Promise.all([fontsReady, coverReady]), new Promise((r) => setTimeout(r, 2000))]);
   requestAnimationFrame(() => document.documentElement.classList.add('ready'));
   prepareNextGame();
+  countVisit();
   // Then every other album cover, quietly, once the first game's song has had a head start.
   setTimeout(() => warmCovers(SONGS), 2500);
 }

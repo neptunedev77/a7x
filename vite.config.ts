@@ -4,14 +4,14 @@ import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 /**
  * Serves api/<name>.ts at /api/<name> during `npm run dev`, the way Vercel runs them in production:
  * each file exports GET/POST handlers that take a Web Request and return a Response.
- * Reads SUPABASE_* from .env; without them, scores go to .data/scores.jsonl.
+ * Reads SUPABASE_* and A7X_* from .env; without them, scores go to .data/scores.jsonl.
  */
 function devApi(): Plugin {
   return {
     name: 'a7x-dev-api',
     apply: 'serve',
     configureServer(server: ViteDevServer) {
-      for (const [k, val] of Object.entries(loadEnv('development', process.cwd(), 'SUPABASE_'))) process.env[k] ??= val;
+      for (const [k, val] of Object.entries(loadEnv('development', process.cwd(), ['SUPABASE_', 'A7X_']))) process.env[k] ??= val;
       server.middlewares.use('/api', async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
         const url = new URL(req.url ?? '/', 'http://localhost');
         const name = url.pathname.replace(/^\/+|\/+$/g, '');
@@ -51,6 +51,7 @@ function devApi(): Plugin {
 export default defineConfig({
   plugins: [devApi()],
   build: {
+    rollupOptions: { input: ['index.html', 'admin.html'] },
     target: 'es2022',
     assetsInlineLimit: 0,
   },

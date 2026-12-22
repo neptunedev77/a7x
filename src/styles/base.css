@@ -2092,3 +2092,11 @@ a:focus-visible {
   opacity: 0.26;
   pointer-events: none;
 }
+
+/* The typewriter digits sit high in their line: keep them clear of "your score". */
+.final-total {
+  padding-top: 0.16em;
+}
+.era-name {
+  font-family: var(--font-body);
+}
