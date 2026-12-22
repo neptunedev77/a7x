@@ -35,3 +35,36 @@ export function clientDevice(req: Request): string {
   if (/Linux/.test(ua)) return 'Linux';
   return 'Other';
 }
+
+const BROWSERS: [string, RegExp][] = [
+  // Apps with a browser inside come first: they also name the browser they're built on.
+  ['Instagram', /Instagram/],
+  ['Facebook', /FBAN|FBAV/],
+  ['TikTok', /musical_ly|BytedanceWebview|TikTok/i],
+  ['Edge', /Edg(e|A|iOS)?\//],
+  ['Opera', /OPR\/|OPT\//],
+  ['Samsung Internet', /SamsungBrowser/],
+  ['DuckDuckGo', /DuckDuckGo|Ddg\//],
+  ['Firefox', /Firefox|FxiOS/],
+  ['Chrome', /Chrome|CriOS/],
+  ['Safari', /Version\/.*Safari/],
+];
+
+/**
+ * "Pixel 8, Chrome", "iPhone, Safari", "Windows, Firefox": for the list of games on /admin.
+ * Only Android tells the model: Chrome gives it to the page (`sent`), some others write it in the user agent.
+ */
+export function clientModel(req: Request, sent: unknown): string {
+  const ua = req.headers.get('user-agent') ?? '';
+  let device = clientDevice(req);
+  if (device.startsWith('Android')) {
+    const inAgent = /Android [\d.]+; ([^;)]+?)(?: Build\/[^;)]*)?[;)]/.exec(ua)?.[1] ?? '';
+    const model = [sent, inAgent]
+      .map((m) => (typeof m === 'string' ? m.replace(/[^\w .+()-]/g, '').trim().slice(0, 40) : ''))
+      // "K" is what Chrome writes instead of the model; the others aren't models either.
+      .find((m) => m.length > 1 && !/^(Mobile|Tablet|wv|rv.*|[a-z]{2}-[a-z]{2})$/i.test(m));
+    if (model) device = model;
+  }
+  const browser = BROWSERS.find(([, re]) => re.test(ua))?.[0];
+  return browser ? `${device}, ${browser}` : device;
+}

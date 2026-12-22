@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { POST as game } from '../../api/game.ts';
+import { clientModel } from '../../api/_lib/http.ts';
 import { POST as score } from '../../api/score.ts';
 import { semitonesToRatio } from '../../shared/scoring.ts';
 import type { GameSpec } from '../../shared/types.ts';
@@ -72,5 +73,28 @@ describe('scores', () => {
     vi.stubEnv('VERCEL', '1');
     vi.stubEnv('SUPABASE_URL', '');
     expect((await game(req('game', {}))).status).toBe(503);
+  });
+});
+
+describe('the device saved with a game', () => {
+  const like = (ua: string, sent?: unknown) => clientModel(new Request('https://a7x.example/', { headers: { 'user-agent': ua } }), sent);
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+
+  it('names the model on Android, from the page or the user agent', () => {
+    expect(like(ANDROID, 'Pixel 8')).toBe('Pixel 8, Chrome');
+    expect(like(ANDROID, '')).toBe('Android phone, Chrome');
+    expect(like('Mozilla/5.0 (Linux; Android 14; SM-S918B Build/UP1A.231005.007; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/140.0.0.0 Mobile Safari/537.36 Instagram 300.0.0.0')).toBe('SM-S918B, Instagram');
+    expect(like('Mozilla/5.0 (Android 14; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0')).toBe('Android phone, Firefox');
+  });
+
+  it('gives the system and browser everywhere else, whatever the page says', () => {
+    expect(like('Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1', 'iPhone 99')).toBe('iPhone, Safari');
+    expect(like('Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0 Mobile/15E148 Safari/604.1')).toBe('iPhone, Chrome');
+    expect(like('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0')).toBe('Windows, Edge');
+  });
+
+  it('keeps what the page sends short and plain', () => {
+    expect(like(ANDROID, `<img src=x>${'a'.repeat(200)}`)).toMatch(/^[\w .+()-]{1,40}, Chrome$/);
+    expect(like(ANDROID, { model: 'x' })).toBe('Android phone, Chrome');
   });
 });

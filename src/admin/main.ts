@@ -55,6 +55,14 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
   return e;
 }
 
+/** Samsung phones give a code instead of a name. The common ones, by the digits after "SM-". */
+const GALAXY: Record<string, string> = {
+  G991: 'S21', G996: 'S21+', G998: 'S21 Ultra', S901: 'S22', S906: 'S22+', S908: 'S22 Ultra', S911: 'S23', S916: 'S23+', S918: 'S23 Ultra',
+  S921: 'S24', S926: 'S24+', S928: 'S24 Ultra', S931: 'S25', S936: 'S25+', S938: 'S25 Ultra',
+  A346: 'A34', A356: 'A35', A536: 'A53', A546: 'A54', A556: 'A55',
+};
+const deviceName = (d: string) => d.replace(/^SM-([A-Z]\d{3})\w*/, (code, k: string) => (GALAXY[k] ? `Galaxy ${GALAXY[k]}` : `Samsung ${code}`));
+
 class SignedOut extends Error {}
 async function get<T>(query: string): Promise<T> {
   const res = await fetch(`/api/admin?${query}`);
@@ -303,7 +311,7 @@ async function loadGames(more = false) {
     if (run !== gamesRun) return;
     const rows = r.games.map((g) => {
       const tr = el('tr');
-      tr.append(el('td', 'dim', when(g.created_at)), el('td', 'strong', g.name), el('td', 'num strong', num(g.score)), el('td', '', rankTitle(g.score)), el('td', '', country(g.country)), el('td', '', g.device ?? ''), el('td', 'dim', g.ip ?? ''));
+      tr.append(el('td', 'dim', when(g.created_at)), el('td', 'strong', g.name), el('td', 'num strong', num(g.score)), el('td', '', rankTitle(g.score)), el('td', '', country(g.country)), el('td', '', deviceName(g.device ?? '')), el('td', 'dim', g.ip ?? ''));
       return tr;
     });
     if (more) $('game-rows').append(...rows);

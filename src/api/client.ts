@@ -45,6 +45,16 @@ export async function newGame(recent: string[]): Promise<GameSpec> {
   return localGame(recent);
 }
 
+// The phone's model, which only Chrome-like browsers on Android tell. Asked for early, so sending a score never waits for it.
+let model = '';
+const hints = (navigator as { userAgentData?: { mobile: boolean; platform: string; getHighEntropyValues(h: string[]): Promise<{ model?: string }> } }).userAgentData;
+if (hints?.platform === 'Android') {
+  hints
+    .getHighEntropyValues(['model'])
+    .then((v) => (model = v.model ?? ''))
+    .catch(() => {});
+}
+
 export interface Finished {
   gameToken: string;
   name: string;
@@ -55,7 +65,7 @@ export interface Finished {
 export async function sendScore(f: Finished): Promise<'saved' | 'retry' | 'refused'> {
   try {
     const results = f.results.map((r) => ({ finalRatio: r.finalRatio, durationMs: r.durationMs }));
-    const res = await post('/api/score', { gameToken: f.gameToken, name: f.name, results }, 8000, true);
+    const res = await post('/api/score', { gameToken: f.gameToken, name: f.name, results, model }, 8000, true);
     if (res.ok) return 'saved';
     return res.status >= 500 || res.status === 429 ? 'retry' : 'refused';
   } catch {
