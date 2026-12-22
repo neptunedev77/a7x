@@ -9,6 +9,19 @@ const msg = $('guest-error');
 const HINT = 'It goes on your results card.';
 let done: (() => void) | null = null;
 
+// Phones draw the keyboard over the page without moving fixed elements, so the sheet would end up
+// under it. --kb is how much of the page the keyboard covers; the sheet sits on top of it.
+const vv = window.visualViewport;
+if (vv) {
+  const fit = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty('--kb', `${kb}px`);
+  };
+  vv.addEventListener('resize', fit);
+  vv.addEventListener('scroll', fit);
+  fit();
+}
+
 function hint(text: string, error = false) {
   msg.textContent = text;
   msg.dataset.tone = error ? 'error' : '';
