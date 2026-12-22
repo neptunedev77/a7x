@@ -204,7 +204,7 @@ $('login').addEventListener('submit', async (e) => {
       return void loadAll();
     }
     const b = (await res.json().catch(() => ({}))) as { message?: string };
-    $('login-error').textContent = res.status === 404 ? 'No password is set up yet' : (b.message ?? 'Something went wrong');
+    $('login-error').textContent = b.message ?? 'Something went wrong';
   } catch {
     $('login-error').textContent = 'No connection';
   }

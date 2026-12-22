@@ -49,8 +49,8 @@ describe('admin', () => {
     supabase(10);
     vi.stubEnv('A7X_ADMIN_PASSWORD', PW);
     expect((await login(PW)).status).toBe(429);
-    vi.stubEnv('A7X_ADMIN_PASSWORD', 'short');
-    expect((await login('short')).status).toBe(404);
+    vi.stubEnv('A7X_ADMIN_PASSWORD', 'ninechars');
+    expect(await (await login('ninechars')).json()).toMatchObject({ error: 'missing', message: expect.stringContaining('10 characters') });
     expect((await read()).status).toBe(404);
   });
 

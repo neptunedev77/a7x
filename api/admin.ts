@@ -4,7 +4,7 @@
  *  GET    ?days=1..366                → the numbers for that period.
  *  GET    ?view=games&before=&name=   → finished games, 50 at a time.
  *  DELETE                             → signs out.
- * The password is A7X_ADMIN_PASSWORD (12 characters or more). Without it, every call answers 404.
+ * The password is A7X_ADMIN_PASSWORD (10 characters or more). Without it, every call answers 404.
  * Changing it signs every browser out.
  */
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
@@ -17,7 +17,7 @@ const MAX_AGE = 30 * 24 * 3600;
 function setup(): { password: string; secret: string } | null {
   const password = process.env.A7X_ADMIN_PASSWORD ?? '';
   const secret = signingSecret();
-  return password.length >= 12 && secret ? { password, secret } : null;
+  return password.length >= 10 && secret ? { password, secret } : null;
 }
 const missing = () => fail(404, 'missing', 'Not found');
 const broken = (e: unknown) => {
@@ -42,7 +42,8 @@ function signedIn(req: Request, s: { password: string; secret: string }): boolea
 
 export async function POST(req: Request): Promise<Response> {
   const s = setup();
-  if (!s) return missing();
+  // Says what's wrong with the setup, never anything about the password itself.
+  if (!s) return fail(404, 'missing', process.env.A7X_ADMIN_PASSWORD ? 'The password in Vercel needs at least 10 characters' : 'No password is set up yet: add A7X_ADMIN_PASSWORD in Vercel, then redeploy');
   const ip = clientIp(req);
   const b = await body<{ password: unknown }>(req);
   try {

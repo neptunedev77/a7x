@@ -2100,3 +2100,23 @@ a:focus-visible {
 .era-name {
   font-family: var(--font-body);
 }
+
+/* The red edge of the stone slab sits 12% up from the bottom of the scene (scene.ts). Nothing should straddle it:
+   the Play card and the speed buttons stop above it. */
+:root {
+  --slab: 12dvh;
+}
+#home .foot {
+  min-height: calc(var(--slab) + 8px);
+  justify-content: flex-end;
+}
+.home-links {
+  margin-block: -8px -4px;
+}
+.stage {
+  /* 76px: the Lock it in button with the space around it. */
+  margin-bottom: max(0px, var(--slab) + 14px - 76px);
+}
+.step-titles {
+  gap: 9px;
+}
